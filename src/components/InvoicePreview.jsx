@@ -1,16 +1,44 @@
-import React, { useRef } from 'react';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+import React, { useRef, useState } from 'react';
 import { Download } from 'lucide-react';
+
+let pdfLibsPromise = null;
+
+const loadPdfLibs = () => {
+  if (!pdfLibsPromise) {
+    pdfLibsPromise = Promise.all([import('html2canvas'), import('jspdf')])
+      .then(([html2canvasModule, jspdfModule]) => ({
+        html2canvas: html2canvasModule.default ?? html2canvasModule,
+        jsPDF: jspdfModule.default ?? jspdfModule.jsPDF,
+      }))
+      .catch((error) => {
+        pdfLibsPromise = null;
+        throw error;
+      });
+  }
+  return pdfLibsPromise;
+};
+
+const prefetchPdfLibs = () => {
+  loadPdfLibs().catch(() => {
+    // Ignore background prefetch errors; clicking Download PDF will retry and alert.
+  });
+};
 
 const InvoicePreview = ({ formData, selectedTemplate }) => {
   const invoiceRef = useRef(null);
+  const isDownloadingRef = useRef(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const handleDownload = async () => {
     const element = invoiceRef.current;
-    if (!element) return;
+    if (!element || isDownloadingRef.current) return;
+
+    isDownloadingRef.current = true;
+    setIsDownloading(true);
 
     try {
+      const { html2canvas, jsPDF } = await loadPdfLibs();
+
       // Capture the element using html2canvas
       const canvas = await html2canvas(element, {
         scale: 2, // Higher scale for better resolution
@@ -30,6 +58,9 @@ const InvoicePreview = ({ formData, selectedTemplate }) => {
     } catch (error) {
       console.error('Failed to generate PDF:', error);
       alert('Failed to generate PDF. Please try again.');
+    } finally {
+      isDownloadingRef.current = false;
+      setIsDownloading(false);
     }
   };
 
@@ -181,11 +212,16 @@ const InvoicePreview = ({ formData, selectedTemplate }) => {
       {/* Action Bar */}
       <div className="w-full flex justify-end mb-4">
         <button
+          type="button"
           onClick={handleDownload}
-          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium shadow-sm transition-colors"
+          onMouseEnter={prefetchPdfLibs}
+          onFocus={prefetchPdfLibs}
+          disabled={isDownloading}
+          aria-busy={isDownloading}
+          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed text-white px-5 py-2.5 rounded-lg font-medium shadow-sm transition-colors"
         >
           <Download size={18} />
-          Download PDF
+          {isDownloading ? 'Generating PDF...' : 'Download PDF'}
         </button>
       </div>
 
