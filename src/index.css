@@ -1,1 +1,21 @@
 @import "tailwindcss";
+
+@theme {
+  /* WCAG AA semantic invoice color tokens (explicit sRGB hex for PDF/html2canvas compatibility) */
+  --color-invoice-text-primary: #1f2937;
+  --color-invoice-text-muted: #4b5563;
+  --color-invoice-accent-corporate: #1e40af;
+  --color-invoice-accent-corporate-subtle: #bfdbfe;
+  --color-invoice-accent-rose: #be123c;
+  --color-invoice-accent-teal: #0f766e;
+  --color-invoice-surface-base: #ffffff;
+  --color-invoice-surface-subtle: #f3f4f6;
+  --color-invoice-surface-muted: #f9fafb;
+  --color-invoice-surface-creative: #fdfbf7;
+  --color-invoice-surface-card: #ffffff;
+  --color-invoice-border: #e5e7eb;
+  --color-invoice-border-subtle: #f3f4f6;
+  --color-invoice-border-strong: #1f2937;
+  --color-invoice-blob-rose: #fecdd3;
+  --color-invoice-blob-teal: #99f6e4;
+}
